@@ -473,6 +473,38 @@ function run_assign_clones() {
     fi
 }
 
+# Handle clone annotations brought forward from the FASTA files
+function check_clone_annotation() {
+    fileMetadataList=($repertoires)
+    for mfile in ${fileMetadataList[@]}; do
+        # igblast output AIRR TSV
+        file=${mfile}.igblast.airr.tsv
+        geneFile=${mfile}.igblast.gene.clone.airr.tsv
+
+        # check if clone_id column exists
+        if awk -F'\t' -v target="clone_id" 'NR==1 { for (i=1; i<=NF; i++) { if ($i == target) { found=1; exit } } } END { exit !found }' "$file"; then
+            echo "File $file has clone_id column, copying file to $geneFile"
+            cp $file $geneFile
+            wasDerivedFrom "${geneFile}.gz" "${file}.gz" "gene_clones" "${rep_id} Gene Clones" tsv
+            gzipFile ${geneFile}
+        fi
+
+        # makedb output AIRR TSV
+        file=${mfile}.igblast.makedb.airr.tsv
+        geneFile=${mfile}.igblast.makedb.gene.clone.airr.tsv
+
+        # check if clone_id column exists
+        if awk -F'\t' -v target="clone_id" 'NR==1 { for (i=1; i<=NF; i++) { if ($i == target) { found=1; exit } } } END { exit !found }' "$file"; then
+            echo "File $file has clone_id column, copying file to $geneFile"
+            cp $file $geneFile
+            wasDerivedFrom "${geneFile}.gz" "${file}.gz" "gene_clones" "${rep_id} Gene Clones" tsv
+            gzipFile ${geneFile}
+        fi
+
+        count=$(( $count + 1 ))
+    done
+}
+
 function compress_and_archive() {
     # Provenance file
     wasGeneratedBy "provenance_output.json" "${ACTIVITY_NAME}" prov "Analysis Provenance" json
@@ -494,9 +526,14 @@ function compress_and_archive() {
             cp -f $file output
         fi
     done
+
+    # manually save some important input files
+    cp -f ${AIRRMetadata} ${_tapisJobUUID}
     cp -f ${germline_db_file} ${_tapisJobUUID}
+
     zip ${_tapisJobUUID}.zip ${_tapisJobUUID}/*
-    
+
+    # the output directory is what tapis archives
     cp ${_tapisJobUUID}.zip output
-    
+
 }

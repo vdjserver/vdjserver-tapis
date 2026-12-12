@@ -64,6 +64,8 @@ print_versions
 run_igblast_workflow
 if [[ $clonal_assignment -eq 1 ]]; then
     run_assign_clones
+else
+    check_clone_annotation
 fi
 compress_and_archive
 
