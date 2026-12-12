@@ -37,6 +37,8 @@ if (__name__=="__main__"):
                             row['consensus_count'] = int(ann[1])
                         elif ann[0] == 'CELL_ID':
                             row['cell_id'] = ann[1]
+                        elif ann[0] == 'CLONE_ID':
+                            row['clone_id'] = ann[1]
             else:
                 # if annotations are not found on first line, assume none in file and abort processing
                 # if we have already processed some lines, then continue
